@@ -1,0 +1,46 @@
+# stenopool-mcp (prototype)
+
+Ask natural-language questions about your own diabetes device data in Stenopool. Read-only, with no dosing advice.
+
+**Status:** demo mode works on synthetic data. Live mode has never been run against Stenopool. Stenopool has no public API documentation, so its API paths and login are assumptions taken from Tidepool and `minsp-mcp`.
+
+## Try it (demo)
+
+```sh
+bun install
+claude mcp add --scope user stenopool -- bun "$PWD/src/server-stdio.ts"
+```
+
+Then ask, for example: "How have my nights been the last 30 days compared with the month before?"
+
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| `get_data_coverage`, `list_devices` | How complete the data is, and from which devices |
+| `get_glucose_summary` | Time in range, GMI and variability, with hour, weekday and comparison filters |
+| `get_glucose_pattern` | Percentiles by hour or weekday |
+| `find_glucose_episodes` | Lows and highs |
+| `get_insulin_carb_summary` | Logged insulin and carbs |
+| `get_device_events` | Alarms, site and reservoir changes |
+| `get_day_timeline` | One day in order |
+| `login`, `login_status`, `logout`, `diagnose_connection` | Session and connection checks |
+
+Pump settings are left out on purpose. There's no user id parameter, so a session can only read its own data.
+
+## Live mode (experimental, your own account only)
+
+| Variable | Meaning |
+|---|---|
+| `STENOPOOL_MODE=live` | Enables live mode |
+| `STENOPOOL_API_URL` | Base URL of the API, as seen in your browser's network tab |
+| `STENOPOOL_LOGIN_URL` | URL that starts the patient MitID login |
+| `STENOPOOL_SESSION_TOKEN` | Optional: `x-tidepool-session-token` from your own signed-in browser session |
+| `STENOPOOL_USER_ID` | Optional, if `/auth/user` isn't available |
+| `STENOPOOL_MITID_USERNAME` | Optional |
+
+Call `diagnose_connection` first. It reports only status codes.
+
+This automates a login Stenopool hasn't approved, so ask Steno or Line Systems before relying on it, and never use it for anyone else's account. For a real service, get an approved API and identity integration. The session is stored 0600 in `~/.config/stenopool-mcp`. MCP results go to whichever AI model your client uses, so real data leaves your machine when you use a cloud model.
+
+MitID code in `src/vendor/aula-auth` is vendored unchanged from `Casperjuel/aula-mcp` (MIT), via `minsp-mcp`.
