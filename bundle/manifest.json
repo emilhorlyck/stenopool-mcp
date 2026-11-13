@@ -1,0 +1,130 @@
+{
+  "manifest_version": "0.3",
+  "name": "stenopool-mcp",
+  "display_name": "Stenopool",
+  "version": "0.1.0",
+  "description": "Ask questions about your own diabetes device data in Stenopool. Read-only, no dosing advice.",
+  "long_description": "Read-only MCP server for your own CGM and pump data in Stenopool (Steno Diabetes Center Copenhagen). Time in range, patterns, lows and highs, insulin and carbs, device events and day timelines.\n\nDemo mode (default) uses synthetic data and never contacts Stenopool. Live mode is experimental and has not yet been tested against Stenopool: you sign in with your own MitID, and the session is stored only on your own machine (~/.config/stenopool-mcp, mode 0600).\n\nIt never recommends doses or treatment changes. Ask your care team about those.",
+  "author": {
+    "name": "Emil"
+  },
+  "license": "MIT",
+  "keywords": [
+    "diabetes",
+    "cgm",
+    "stenopool",
+    "tidepool",
+    "health"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.mjs"
+      ],
+      "env": {
+        "STENOPOOL_MODE": "${user_config.live_mode}",
+        "STENOPOOL_API_URL": "${user_config.api_url}",
+        "STENOPOOL_LOGIN_URL": "${user_config.login_url}",
+        "STENOPOOL_MITID_USERNAME": "${user_config.mitid_username}",
+        "STENOPOOL_SESSION_TOKEN": "${user_config.session_token}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "login",
+      "description": "Start a MitID login (live mode)."
+    },
+    {
+      "name": "login_status",
+      "description": "Report the login state, waiting up to `wait_seconds`."
+    },
+    {
+      "name": "logout",
+      "description": "Delete the stored Stenopool and NemLog-in session from this machine."
+    },
+    {
+      "name": "diagnose_connection",
+      "description": "Report whether configuration is set and which API endpoints answer."
+    },
+    {
+      "name": "get_data_coverage",
+      "description": "Days covered, sensor use, last data per device and gaps."
+    },
+    {
+      "name": "list_devices",
+      "description": "Devices with data in a period, including model and type where known."
+    },
+    {
+      "name": "get_glucose_summary",
+      "description": "Time in range, tight range, below and above range, mean, GMI and variability for a period, optionally for certain hours or weekdays and against the previous period."
+    },
+    {
+      "name": "get_glucose_pattern",
+      "description": "Median and percentile bands by hour of day or by weekday, with the highest and lowest buckets."
+    },
+    {
+      "name": "find_glucose_episodes",
+      "description": "Lows or highs lasting at least `min_minutes`, with start, duration and extreme value."
+    },
+    {
+      "name": "get_insulin_carb_summary",
+      "description": "Average logged daily insulin, basal and bolus split, and carbs."
+    },
+    {
+      "name": "get_device_events",
+      "description": "Pump alarms, site and reservoir changes and calibrations, with counts and the average days between infusion set changes."
+    },
+    {
+      "name": "get_day_timeline",
+      "description": "One day in order: glucose in time slots, boluses, carbs and device events."
+    }
+  ],
+  "user_config": {
+    "live_mode": {
+      "type": "boolean",
+      "title": "Live mode (experimental)",
+      "description": "Off: synthetic demo data. On: your own Stenopool data via MitID. Live mode needs the API and login URLs below.",
+      "default": false,
+      "required": false
+    },
+    "api_url": {
+      "type": "string",
+      "title": "Stenopool API URL",
+      "description": "Live mode: base URL of the API, as seen in your browser network tab.",
+      "required": false
+    },
+    "login_url": {
+      "type": "string",
+      "title": "Stenopool login URL",
+      "description": "Live mode: the URL that starts the patient MitID login.",
+      "required": false
+    },
+    "mitid_username": {
+      "type": "string",
+      "title": "MitID username",
+      "description": "Optional. You can also give it when you log in.",
+      "required": false
+    },
+    "session_token": {
+      "type": "string",
+      "title": "Session token",
+      "description": "Optional: x-tidepool-session-token from your own signed-in browser session.",
+      "required": false,
+      "sensitive": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

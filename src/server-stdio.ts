@@ -18,15 +18,21 @@ import { Session } from './session.ts';
 import { INSTRUCTIONS, registerTools } from './tools.ts';
 import { silentLogger, stderrLogger } from './vendor/aula-auth/logger.ts';
 
+/** An unset optional field in an MCP bundle can arrive empty or as its literal `${user_config.x}` placeholder. */
+function env(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value && !value.startsWith('${') ? value : undefined;
+}
+
 const logger = process.env.STENOPOOL_MCP_LOG === '1' ? stderrLogger('stenopool-mcp') : silentLogger;
 
 const session = new Session({
-  mode: process.env.STENOPOOL_MODE === 'live' ? 'live' : 'demo',
-  apiUrl: process.env.STENOPOOL_API_URL,
-  loginUrl: process.env.STENOPOOL_LOGIN_URL,
-  sessionToken: process.env.STENOPOOL_SESSION_TOKEN,
-  userId: process.env.STENOPOOL_USER_ID,
-  dir: process.env.STENOPOOL_MCP_DIR,
+  mode: ['live', 'true'].includes(env('STENOPOOL_MODE') ?? '') ? 'live' : 'demo',
+  apiUrl: env('STENOPOOL_API_URL'),
+  loginUrl: env('STENOPOOL_LOGIN_URL'),
+  sessionToken: env('STENOPOOL_SESSION_TOKEN'),
+  userId: env('STENOPOOL_USER_ID'),
+  dir: env('STENOPOOL_MCP_DIR'),
   logger,
 });
 

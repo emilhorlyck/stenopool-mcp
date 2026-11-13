@@ -13,6 +13,14 @@ claude mcp add --scope user stenopool -- bun "$PWD/src/server-stdio.ts"
 
 Then ask, for example: "How have my nights been the last 30 days compared with the month before?"
 
+## Share it as an MCP bundle (Claude Desktop)
+
+```sh
+./scripts/build-bundle.sh   # → dist/stenopool.mcpb
+```
+
+The recipient double-clicks `stenopool.mcpb` (or drags it into Claude Desktop → Settings → Extensions). It runs on the Node that ships with Claude Desktop, so they don't need Bun. Live mode, the URLs and the MitID username are settings in the extension. Without them it runs in demo mode.
+
 ## Tools
 
 | Tool | Purpose |

@@ -6,6 +6,9 @@
  */
 
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import QRCode from 'qrcode';
@@ -67,7 +70,8 @@ export class Session {
   private loaded = false;
   private state: LoginState;
   private run: Promise<void> | undefined;
-  private qrServer: ReturnType<typeof Bun.serve> | undefined;
+  private qrServer: Server | undefined;
+  private qrPort = 0;
   private qr: { svgs: string[] } = { svgs: [] };
 
   constructor(private readonly config: SessionConfig) {
@@ -106,7 +110,9 @@ export class Session {
     await this.load();
     if (this.run) return this.state;
     if (username) this.username = username;
-    this.username ??= process.env.STENOPOOL_MITID_USERNAME;
+    this.username ??= process.env.STENOPOOL_MITID_USERNAME?.trim().startsWith('${')
+      ? undefined
+      : process.env.STENOPOOL_MITID_USERNAME?.trim() || undefined;
     this.state = { state: 'starting' };
     let ready: () => void = () => {};
     const isReady = new Promise<void>((r) => {
@@ -121,7 +127,7 @@ export class Session {
   }
 
   async waitForLogin(seconds: number): Promise<LoginState> {
-    if (this.run) await Promise.race([this.run, Bun.sleep(seconds * 1000)]);
+    if (this.run) await Promise.race([this.run, sleep(seconds * 1000)]);
     return this.state;
   }
 
@@ -177,13 +183,15 @@ export class Session {
         ...(this.username ? { username: this.username } : {}),
         appCallbacks: {
           onWaiting: () => {
-            this.startQr();
-            this.state = {
-              state: 'waiting_for_app',
-              qrPage: `http://localhost:${this.qrServer?.port}`,
-              qrRequested: false,
-            };
-            ready();
+            void this.startQr()
+              .then(() => {
+                this.state = {
+                  state: 'waiting_for_app',
+                  qrPage: `http://localhost:${this.qrPort}`,
+                  qrRequested: false,
+                };
+              })
+              .finally(ready);
           },
           onOtp: (otp) => {
             if (this.state.state === 'waiting_for_app') this.state.otp = otp;
@@ -254,21 +262,29 @@ export class Session {
     await chmod(this.file, 0o600);
   }
 
-  private startQr(): void {
+  private async startQr(): Promise<void> {
     if (this.qrServer) return;
     this.qr = { svgs: [] };
-    this.qrServer = Bun.serve({
-      port: 0,
-      hostname: '127.0.0.1',
-      fetch: (req) =>
-        new URL(req.url).pathname === '/qr'
-          ? Response.json({ ...this.qr, state: this.state.state })
-          : new Response(QR_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8' } }),
+    const server = createServer((req, res) => {
+      if (new URL(req.url ?? '/', 'http://localhost').pathname === '/qr') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ ...this.qr, state: this.state.state }));
+      } else {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        res.end(QR_PAGE);
+      }
     });
+    this.qrServer = server;
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    this.qrPort = (server.address() as AddressInfo).port;
   }
 
   private stopQr(): void {
-    this.qrServer?.stop(true);
+    this.qrServer?.closeAllConnections();
+    this.qrServer?.close();
     this.qrServer = undefined;
   }
 }
