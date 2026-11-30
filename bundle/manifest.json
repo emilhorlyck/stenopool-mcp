@@ -4,7 +4,7 @@
   "display_name": "Stenopool",
   "version": "0.1.0",
   "description": "Ask questions about your own diabetes device data in Stenopool. Read-only, no dosing advice.",
-  "long_description": "Read-only MCP server for your own CGM and pump data in Stenopool (Steno Diabetes Center Copenhagen). Time in range, patterns, lows and highs, insulin and carbs, device events and day timelines.\n\nDemo mode (default) uses synthetic data and never contacts Stenopool. Live mode is experimental and has not yet been tested against Stenopool: you sign in with your own MitID, and the session is stored only on your own machine (~/.config/stenopool-mcp, mode 0600).\n\nIt never recommends doses or treatment changes. Ask your care team about those.",
+  "long_description": "Read-only MCP server for your own CGM and pump data in Stenopool (Steno Diabetes Center Copenhagen). Time in range, patterns, lows and highs, insulin and carbs, device events and day timelines.\n\nDemo mode (default) uses synthetic data and never contacts Stenopool. Live mode is experimental and has not yet been tested against Stenopool: you sign in with your own MitID, and the session is stored only on your own machine (~/.config/stenopool-mcp, mode 0600).\n\nIt never recommends doses or treatment changes. Ask your care team about those.\n\nUnofficial prototype, provided as is. Not affiliated with Steno Diabetes Center, Line Systems or Tidepool. It is not a medical device, and the authors take no responsibility for its use or for any decision based on its output.",
   "author": {
     "name": "Emil"
   },

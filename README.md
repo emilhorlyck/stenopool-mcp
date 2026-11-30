@@ -2,6 +2,8 @@
 
 Ask natural-language questions about your own diabetes device data in Stenopool. Read-only, with no dosing advice.
 
+> **Unofficial prototype.** Not affiliated with Steno Diabetes Center, Line Systems or Tidepool, and provided as is, with no responsibility taken for its use. See [Disclaimer](#disclaimer).
+
 **Status:** demo mode works on synthetic data. Live mode has never been run against Stenopool. Stenopool has no public API documentation, so its API paths and login are assumptions taken from Tidepool and `minsp-mcp`.
 
 ## Try it (demo)
@@ -52,3 +54,9 @@ Call `diagnose_connection` first. It reports only status codes.
 This automates a login Stenopool hasn't approved, so ask Steno or Line Systems before relying on it, and never use it for anyone else's account. For a real service, get an approved API and identity integration. The session is stored 0600 in `~/.config/stenopool-mcp`. MCP results go to whichever AI model your client uses, so real data leaves your machine when you use a cloud model.
 
 MitID code in `src/vendor/aula-auth` is vendored unchanged from `Casperjuel/aula-mcp` (MIT), via `minsp-mcp`.
+
+## Disclaimer
+
+This is an unofficial, experimental prototype. It is not affiliated with, endorsed by or sponsored by Steno Diabetes Center Copenhagen, Line Systems, Tidepool or any Danish health authority. *Stenopool*, *Tidepool* and *MitID* belong to their respective owners, and the names are used here only to identify what this software talks to.
+
+It is provided "as is", without warranty of any kind, and the authors take no responsibility for how it is used or for any consequence of using it. It is not a medical device and gives no medical advice. Its numbers may be wrong or incomplete, so never base a treatment, dosing or other health decision on them. Talk to your care team instead.
