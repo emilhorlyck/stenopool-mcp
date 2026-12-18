@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  AulaSamlError,
   buildMitidCompletionForm,
   classifyBrokerLanding,
   detectConfirmationForm,
@@ -9,7 +8,8 @@ import {
   parseBrokerIdpForm,
   parseIdentitySelectionPage,
   parseMitidVerificationToken,
-} from './aula-saml-flow.ts';
+  SamlError,
+} from './saml-flow.ts';
 
 describe('parseBrokerIdpForm', () => {
   test('returns the form action and sets selectedIdp=nemlogin3 by default', () => {
@@ -32,7 +32,7 @@ describe('parseBrokerIdpForm', () => {
   });
 
   test('throws if no form is present', () => {
-    expect(() => parseBrokerIdpForm('<html></html>')).toThrow(AulaSamlError);
+    expect(() => parseBrokerIdpForm('<html></html>')).toThrow(SamlError);
   });
 });
 
@@ -43,14 +43,14 @@ describe('parseMitidVerificationToken', () => {
   });
 
   test('throws when token is missing', () => {
-    expect(() => parseMitidVerificationToken('<form></form>')).toThrow(AulaSamlError);
+    expect(() => parseMitidVerificationToken('<form></form>')).toThrow(SamlError);
   });
 });
 
 describe('extractSamlForm', () => {
   test('returns SAMLResponse + RelayState + form action', () => {
     const html = `
-      <form action="https://login.aula.dk/sp/acs/app-level3-sp">
+      <form action="https://login.example.dk/sp/acs/app-level3-sp">
         <input name="SAMLResponse" value="SAML"/>
         <input name="RelayState" value="STATE"/>
       </form>`;
@@ -59,7 +59,7 @@ describe('extractSamlForm', () => {
       samlResponse: 'SAML',
       relayState: 'STATE',
       hadRelayState: true,
-      action: 'https://login.aula.dk/sp/acs/app-level3-sp',
+      action: 'https://login.example.dk/sp/acs/app-level3-sp',
     });
   });
 
@@ -78,7 +78,7 @@ describe('extractSamlForm', () => {
   });
 
   test('throws when SAMLResponse is missing', () => {
-    expect(() => extractSamlForm('<form></form>')).toThrow(AulaSamlError);
+    expect(() => extractSamlForm('<form></form>')).toThrow(SamlError);
   });
 });
 
@@ -128,7 +128,7 @@ describe('parseIdentitySelectionPage', () => {
   });
 
   test('throws when no identity options are present', () => {
-    expect(() => parseIdentitySelectionPage('<html></html>')).toThrow(AulaSamlError);
+    expect(() => parseIdentitySelectionPage('<html></html>')).toThrow(SamlError);
   });
 });
 
@@ -178,9 +178,9 @@ describe('classifyBrokerLanding', () => {
 
   test('SAML auto-submit form: the broker skipped post-broker-login', () => {
     // Seen after first-broker-login -> after-first-broker-login: the final 200
-    // already carries Aula's SAMLResponse.
+    // already carries the service's SAMLResponse.
     const html = `
-      <form method="post" action="https://login.aula.dk/simplesaml/module.php/saml/sp/saml2-acs.php/app-level3-sp">
+      <form method="post" action="https://login.example.dk/simplesaml/module.php/saml/sp/saml2-acs.php/app-level3-sp">
         <input type="hidden" name="SAMLResponse" value="PHNhbWw+" />
         <input type="hidden" name="RelayState" value="rs" />
       </form>`;
@@ -193,7 +193,7 @@ describe('classifyBrokerLanding', () => {
   });
 
   test('SAML form wins even if the URL happens to carry broker params', () => {
-    const html = `<form action="https://login.aula.dk/acs"><input type="hidden" name="SAMLResponse" value="x" /></form>`;
+    const html = `<form action="https://login.example.dk/acs"><input type="hidden" name="SAMLResponse" value="x" /></form>`;
     expect(classifyBrokerLanding(postBrokerUrl, html)).toBe('saml-form');
   });
 

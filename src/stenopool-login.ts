@@ -6,24 +6,24 @@
  * so a different broker would stop in `walkToIdp` and name the page it reached.
  */
 
-import {
-  buildMitidCompletionForm,
-  extractSamlForm,
-  parseMitidVerificationToken,
-} from './vendor/aula-auth/aula-saml-flow.ts';
-import { AulaAuthError } from './vendor/aula-auth/errors.ts';
-import { extractMetaRefreshUrl } from './vendor/aula-auth/html.ts';
-import type { AulaHttpClient, AulaResponse } from './vendor/aula-auth/http.ts';
-import { type Logger, silentLogger } from './vendor/aula-auth/logger.ts';
+import { AuthError } from './vendor/mitid-auth/errors.ts';
+import { extractMetaRefreshUrl } from './vendor/mitid-auth/html.ts';
+import type { HttpClient, HttpResponse } from './vendor/mitid-auth/http.ts';
+import { type Logger, silentLogger } from './vendor/mitid-auth/logger.ts';
 import {
   type AppAuthCallbacks,
   MitidClient,
   parseAuxResponse,
-} from './vendor/aula-auth/mitid-client.ts';
-import { mitidUrls } from './vendor/aula-auth/mitid-urls.ts';
-import { sanitizeUrl } from './vendor/aula-auth/wire-tracer.ts';
+} from './vendor/mitid-auth/mitid-client.ts';
+import { mitidUrls } from './vendor/mitid-auth/mitid-urls.ts';
+import {
+  buildMitidCompletionForm,
+  extractSamlForm,
+  parseMitidVerificationToken,
+} from './vendor/mitid-auth/saml-flow.ts';
+import { sanitizeUrl } from './vendor/mitid-auth/wire-tracer.ts';
 
-export class StenopoolLoginError extends AulaAuthError {
+export class StenopoolLoginError extends AuthError {
   override readonly name: string = 'StenopoolLoginError';
 }
 
@@ -36,14 +36,14 @@ export interface LoginOptions {
 export type LoginResult = { via: 'mitid-app' | 'nemlogin-sso'; sessionToken?: string };
 
 type Landing =
-  | { kind: 'mitid'; page: AulaResponse }
+  | { kind: 'mitid'; page: HttpResponse }
   | { kind: 'saml'; samlResponse: string; relayState: string; action: string };
 
 export class StenopoolLoginClient {
   private readonly logger: Logger;
 
   constructor(
-    private readonly http: AulaHttpClient,
+    private readonly http: HttpClient,
     private readonly loginUrl: string,
     opts: { logger?: Logger } = {},
   ) {

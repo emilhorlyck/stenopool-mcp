@@ -6,13 +6,13 @@
  * for scalar fields like `randomA`. We replicate that.
  */
 
-/** Aula's three "human" authenticator names. CODE_TOKEN is what Aula calls
+/** MitID's three "human" authenticator names. CODE_TOKEN is what MitID calls
  *  "kodeviser" in Danish — the physical hardware code generator. */
 export type MitidAuthenticatorType = 'APP' | 'CODE_TOKEN' | 'PASSWORD';
 
 /**
  * The Python reference uses 'TOKEN' as the human alias for combination IDs S1.
- * Aula UI calls this "kodeviser". We use 'CODE_TOKEN' for clarity but keep a
+ * MitID calls this "kodeviser". We use 'CODE_TOKEN' for clarity but keep a
  * mapping for combination IDs.
  */
 export const COMBINATION_ID_TO_AUTHENTICATOR: Readonly<Record<string, MitidAuthenticatorType>> =
@@ -60,7 +60,7 @@ export function resolveOfferedCombinationIds(
  * Normalize the server's raw `authenticatorType` string into our human type.
  *
  * The MitID backend labels the hardware code generator ("kodeviser") as
- * `TOKEN`, while we call it `CODE_TOKEN` everywhere (matching Aula's UI and
+ * `TOKEN`, while we call it `CODE_TOKEN` everywhere (matching MitID's Danish name and
  * the combination-id table above). Without this, an account that logs in with
  * a physical kodeviser gets `currentAuthenticatorType = 'TOKEN'`, and the
  * `selectAuthenticator('CODE_TOKEN')` guard then throws because the strings

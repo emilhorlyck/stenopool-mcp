@@ -14,13 +14,13 @@
  *
  * Testing strategy: pure helpers (parseAuxResponse, password derivations) have
  * unit tests. The HTTP-driven methods are integration-tested via fixture
- * replay (see packages/aula-auth/src/__tests__/fixtures/).
+ * replay (upstream's packages/aula-auth/src/__tests__/fixtures/, not copied here).
  */
 
 import { Buffer } from 'node:buffer';
 import { sha256 } from './crypto.ts';
-import { AulaAuthError } from './errors.ts';
-import type { AulaHttpClient } from './http.ts';
+import { AuthError } from './errors.ts';
+import type { HttpClient } from './http.ts';
 import type { Logger } from './logger.ts';
 import { silentLogger } from './logger.ts';
 import {
@@ -50,7 +50,7 @@ import {
 import { mitidUrls } from './mitid-urls.ts';
 import { CustomSrp } from './srp.ts';
 
-export class MitidError extends AulaAuthError {
+export class MitidError extends AuthError {
   override readonly name: string = 'MitidError';
 }
 
@@ -158,7 +158,7 @@ export interface AppAuthLoopOptions {
 }
 
 export interface MitidClientOptions {
-  http: AulaHttpClient;
+  http: HttpClient;
   aux: MitidAuxData;
   logger?: Logger;
 }
@@ -176,7 +176,7 @@ export class MitidClient {
   readonly clientHash: string;
   readonly authenticationSessionId: string;
 
-  private readonly http: AulaHttpClient;
+  private readonly http: HttpClient;
   private readonly logger: Logger;
 
   // Populated by init():
@@ -700,8 +700,8 @@ export class MitidClient {
     ) {
       throw new MitidParallelSessionError(
         'MitID detected a parallel session: your account is in use elsewhere ' +
-          '(another browser tab logging into Aula, a previous failed login that ' +
-          "didn't fully tear down, etc.). Wait ~60 seconds, close other Aula " +
+          '(another browser tab logging in with MitID, a previous failed login that ' +
+          "didn't fully tear down, etc.). Wait ~60 seconds, close other MitID " +
           'tabs / sessions, then retry.',
       );
     }
@@ -735,7 +735,7 @@ export class MitidClient {
     };
   }
 
-  /** JSON POST/PUT helper. Returns AulaResponse-like shape. */
+  /** JSON POST/PUT helper. Returns HttpResponse-like shape. */
   private async postJson(
     url: string,
     body: unknown,

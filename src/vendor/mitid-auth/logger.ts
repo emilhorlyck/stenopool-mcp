@@ -3,9 +3,8 @@
  * MCP transport, etc.). Default is silent so tests + libraries don't spam.
  *
  * The two concrete sinks below run every `meta` through `sanitizeLogMeta`
- * first. `AULA_MCP_LOG=1` and `aula login --debug` both point at them, and the
- * meta they carry routinely contains request URLs — which, for Aula, means
- * `?access_token=<JWT>`. Redacting at the sink (rather than only at the call
+ * first. `STENOPOOL_MCP_LOG=1` points at them, and the meta they carry routinely
+ * contains request URLs, which can include `?access_token=<JWT>`. Redacting at the sink (rather than only at the call
  * site) means a new `logger.debug` added later can't silently start leaking.
  */
 
@@ -25,7 +24,7 @@ export const silentLogger: Logger = {
   error() {},
 };
 
-export function consoleLogger(prefix = 'aula-auth'): Logger {
+export function consoleLogger(prefix = 'mitid-auth'): Logger {
   return {
     debug: (m, meta) => console.debug(`[${prefix}] ${m}`, sanitizeLogMeta(meta) ?? ''),
     info: (m, meta) => console.info(`[${prefix}] ${m}`, sanitizeLogMeta(meta) ?? ''),
@@ -39,7 +38,7 @@ export function consoleLogger(prefix = 'aula-auth'): Logger {
  * servers — stdout is the JSON-RPC channel and `console.info`/`debug`
  * default to stdout in Node/Bun, which would corrupt the protocol.
  */
-export function stderrLogger(prefix = 'aula-auth'): Logger {
+export function stderrLogger(prefix = 'mitid-auth'): Logger {
   const write = (level: string, m: string, rawMeta?: Record<string, unknown>): void => {
     const meta = sanitizeLogMeta(rawMeta);
     const suffix = meta && Object.keys(meta).length ? ` ${JSON.stringify(meta)}` : '';

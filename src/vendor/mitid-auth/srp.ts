@@ -1,5 +1,5 @@
 /**
- * Aula's MitID SRP-6a variant. Ported from
+ * MitID's SRP-6a variant. Ported from
  * `aula-python-reference/.../mitid_browserclient/CustomSRP.py`.
  *
  * Differences from textbook SRP-6a worth flagging:
@@ -25,7 +25,7 @@ import { aesGcmDecrypt, aesGcmEncrypt, randomBytes, sha256 } from './crypto.ts';
 import { bigIntToBytesBE, bytesToBigIntBE, hexToBigInt } from './encoding.ts';
 
 /**
- * Aula's custom 3072-bit SRP modulus, copied verbatim (as a decimal string)
+ * MitID's custom 3072-bit SRP modulus, copied verbatim (as a decimal string)
  * from CustomSRP.py to eliminate any chance of hex transcription error.
  */
 const N_DECIMAL =
@@ -44,7 +44,7 @@ const N_DECIMAL =
 export const SRP_N: bigint = BigInt(N_DECIMAL.replace(/\s/g, ''));
 export const SRP_g: bigint = 2n;
 
-/** Byte length of N (= 384 for the 3072-bit Aula prime). */
+/** Byte length of N (= 384 for the 3072-bit MitID prime). */
 const N_BYTE_LENGTH = Math.ceil(SRP_N.toString(16).length / 2);
 
 /** Modular exponentiation, square-and-multiply. Handles negative bases. */

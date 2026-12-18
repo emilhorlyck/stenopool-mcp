@@ -7,7 +7,7 @@
  */
 
 import type { DataSource, DeviceRecord, FetchQuery } from './types.ts';
-import type { AulaHttpClient, AulaResponse } from './vendor/aula-auth/http.ts';
+import type { HttpClient, HttpResponse } from './vendor/mitid-auth/http.ts';
 
 export class SessionExpiredError extends Error {
   override readonly name = 'SessionExpiredError';
@@ -18,19 +18,19 @@ const JSON_HEADERS = { accept: 'application/json' };
 
 export class TidepoolSource implements DataSource {
   readonly mode = 'live' as const;
-  private readonly http: AulaHttpClient;
+  private readonly http: HttpClient;
   private readonly api: string;
   private readonly token: string | undefined;
   private userId: string | undefined;
 
-  constructor(opts: { http: AulaHttpClient; apiUrl: string; token?: string; userId?: string }) {
+  constructor(opts: { http: HttpClient; apiUrl: string; token?: string; userId?: string }) {
     this.http = opts.http;
     this.api = opts.apiUrl.replace(/\/+$/, '');
     this.token = opts.token;
     this.userId = opts.userId;
   }
 
-  private get(path: string): Promise<AulaResponse> {
+  private get(path: string): Promise<HttpResponse> {
     return this.http.request(`${this.api}${path}`, {
       headers: {
         ...JSON_HEADERS,

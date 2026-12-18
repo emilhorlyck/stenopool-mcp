@@ -53,7 +53,7 @@ Call `diagnose_connection` first. It reports only status codes.
 
 This automates a login Stenopool hasn't approved, so ask Steno or Line Systems before relying on it, and never use it for anyone else's account. For a real service, get an approved API and identity integration. The session is stored 0600 in `~/.config/stenopool-mcp`. MCP results go to whichever AI model your client uses, so real data leaves your machine when you use a cloud model.
 
-MitID code in `src/vendor/aula-auth` is vendored unchanged from `Casperjuel/aula-mcp` (MIT), via `minsp-mcp`.
+MitID code in `src/vendor/mitid-auth` is adapted from `Casperjuel/aula-mcp` (MIT), via `minsp-mcp`, with its names changed. See its `NOTICE.md`.
 
 ## Disclaimer
 

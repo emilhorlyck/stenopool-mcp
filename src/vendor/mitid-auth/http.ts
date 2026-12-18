@@ -1,5 +1,5 @@
 /**
- * HTTP client tuned for the Aula auth flow.
+ * HTTP client tuned for the MitID auth flow.
  *
  * Why custom: the Python reference walks the redirect chain manually because
  * intermediate "200 OK with confirmation form" pages need to be parsed,
@@ -8,7 +8,7 @@
  * persistence and a manual redirect loop on top.
  */
 
-import { AulaCookieJar } from './cookies.ts';
+import { CookieJar } from './cookies.ts';
 import { RedirectLoopError } from './errors.ts';
 import type { Logger } from './logger.ts';
 import { silentLogger } from './logger.ts';
@@ -34,14 +34,14 @@ export const DEFAULT_HEADERS: Readonly<Record<string, string>> = Object.freeze({
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
 });
 
-export interface AulaHttpClientOptions {
-  jar?: AulaCookieJar;
+export interface HttpClientOptions {
+  jar?: CookieJar;
   logger?: Logger;
   /** Override default headers (merged in; lower-cased on lookup). */
   defaultHeaders?: Record<string, string>;
   /** Wire tracer — captures sanitised request/response pairs. Defaults to
-   *  noop. The CLI's `aula debug login` swaps in an InMemoryTracer or
-   *  JsonlFileTracer to make failures diagnosable. */
+   *  noop. Pass an InMemoryTracer or JsonlFileTracer to make failures
+   *  diagnosable. */
   tracer?: WireTracer;
 }
 
@@ -53,7 +53,7 @@ export interface RequestOptions {
   noDefaultHeaders?: boolean;
 }
 
-export interface AulaResponse {
+export interface HttpResponse {
   status: number;
   headers: Headers;
   body: string;
@@ -72,25 +72,25 @@ export interface FollowOptions extends RequestOptions {
 
 export interface FollowResult {
   history: RedirectStep[];
-  final: AulaResponse;
+  final: HttpResponse;
 }
 
-export class AulaHttpClient {
-  readonly jar: AulaCookieJar;
+export class HttpClient {
+  readonly jar: CookieJar;
   readonly tracer: WireTracer;
   private readonly logger: Logger;
   private readonly defaultHeaders: Record<string, string>;
   private seq = 0;
 
-  constructor(options: AulaHttpClientOptions = {}) {
+  constructor(options: HttpClientOptions = {}) {
     this.logger = options.logger ?? silentLogger;
-    this.jar = options.jar ?? new AulaCookieJar({ logger: this.logger });
+    this.jar = options.jar ?? new CookieJar({ logger: this.logger });
     this.tracer = options.tracer ?? noopTracer;
     this.defaultHeaders = { ...DEFAULT_HEADERS, ...(options.defaultHeaders ?? {}) };
   }
 
   /** Single request, cookies in/out. No automatic redirect following. */
-  async request(url: string, options: RequestOptions = {}): Promise<AulaResponse> {
+  async request(url: string, options: RequestOptions = {}): Promise<HttpResponse> {
     const headers: Record<string, string> = options.noDefaultHeaders
       ? {}
       : { ...this.defaultHeaders };
@@ -114,7 +114,7 @@ export class AulaHttpClient {
       }
     }
 
-    // sanitizeUrl, not the raw URL: Aula's API carries `access_token` in the
+    // sanitizeUrl, not the raw URL: an API may carry `access_token` in the
     // query string, and a caller-supplied logger won't necessarily redact it.
     this.logger.debug('http.request', { method: init.method, url: sanitizeUrl(url) });
     const start = Date.now();

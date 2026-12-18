@@ -5,8 +5,8 @@
 
 import { sanitizeUrl } from './wire-tracer.ts';
 
-export class AulaAuthError extends Error {
-  override readonly name: string = 'AulaAuthError';
+export class AuthError extends Error {
+  override readonly name: string = 'AuthError';
   override readonly cause: unknown;
 
   constructor(message: string, options?: { cause?: unknown }) {
@@ -15,7 +15,7 @@ export class AulaAuthError extends Error {
   }
 }
 
-export class RedirectLoopError extends AulaAuthError {
+export class RedirectLoopError extends AuthError {
   override readonly name: string = 'RedirectLoopError';
   /** Sanitised — the URL we got stuck on may carry `?code=` or `?access_token=`,
    *  and this message ends up in the login log and in issue reports. */
@@ -30,7 +30,7 @@ export class RedirectLoopError extends AulaAuthError {
   }
 }
 
-export class HtmlParseError extends AulaAuthError {
+export class HtmlParseError extends AuthError {
   override readonly name: string = 'HtmlParseError';
   constructor(
     message: string,

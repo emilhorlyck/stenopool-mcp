@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { AulaHttpClient } from './http.ts';
+import { HttpClient } from './http.ts';
 import type { Logger } from './logger.ts';
 import { InMemoryTracer } from './wire-tracer.ts';
 
 /**
- * End-to-end guard for the leak path in #86: Aula puts `access_token` in the
+ * End-to-end guard for the leak path in #86: an API can put `access_token` in the
  * query string, so the request URL itself is a credential. The client must
  * hand a sanitised URL to both the wire tracer AND the logger — the latter
- * matters because `AULA_MCP_LOG=1` / `aula login --debug` point a real sink
+ * matters because `STENOPOOL_MCP_LOG=1` points a real sink
  * at it, and a caller-supplied logger does no redaction of its own.
  */
 
 /** Stand-in for a real bearer JWT. No test may let this string survive. */
 const JWT = 'eyJhbGciOiJSUzI1NiJ9.PAYLOAD.SIGNATURE';
-const API_URL = `https://www.aula.dk/api/v22/?method=messaging.getThreads&access_token=${JWT}`;
+const API_URL = `https://api.example.dk/v1/data?type=cbg&access_token=${JWT}`;
 
 interface CapturedLog {
   level: string;
@@ -46,11 +46,11 @@ function stubFetch(response: Response | (() => never)): string[] {
   return seen;
 }
 
-describe('AulaHttpClient logging', () => {
+describe('HttpClient logging', () => {
   test('logs a redacted URL, and still sends the real one', async () => {
     const seen = stubFetch(new Response('{}', { status: 200 }));
     const logs: CapturedLog[] = [];
-    const client = new AulaHttpClient({ logger: capturingLogger(logs) });
+    const client = new HttpClient({ logger: capturingLogger(logs) });
 
     await client.request(API_URL);
 
@@ -60,7 +60,7 @@ describe('AulaHttpClient logging', () => {
     expect(serialised).not.toContain(JWT);
     expect(serialised).not.toContain('SIGNATURE');
     expect(serialised).toContain('http.request');
-    expect(serialised).toContain('messaging.getThreads');
+    expect(serialised).toContain('type=cbg');
   });
 
   test('logs a redacted URL on a network error too', async () => {
@@ -68,7 +68,7 @@ describe('AulaHttpClient logging', () => {
       throw new Error('unreachable');
     });
     const logs: CapturedLog[] = [];
-    const client = new AulaHttpClient({ logger: capturingLogger(logs) });
+    const client = new HttpClient({ logger: capturingLogger(logs) });
 
     await expect(client.request(API_URL)).rejects.toThrow();
     expect(JSON.stringify(logs)).not.toContain(JWT);
@@ -77,7 +77,7 @@ describe('AulaHttpClient logging', () => {
   test('traces a redacted URL', async () => {
     stubFetch(new Response('{}', { status: 200 }));
     const tracer = new InMemoryTracer();
-    const client = new AulaHttpClient({ tracer });
+    const client = new HttpClient({ tracer });
 
     await client.request(API_URL);
 

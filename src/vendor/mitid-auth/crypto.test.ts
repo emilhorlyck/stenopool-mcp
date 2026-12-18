@@ -45,7 +45,7 @@ describe('pbkdf2Sha256', () => {
     );
   });
 
-  test('matches Aula MitID PASSWORD flow defaults (20000 iters, 32-byte key)', () => {
+  test('matches MitID PASSWORD flow defaults (20000 iters, 32-byte key)', () => {
     // Regression-locks the parameters used by mitid_browserclient's password path:
     //   pbkdf2_hmac("sha256", password, salt, 20000, 32).hex()
     // Recompute via:
@@ -79,7 +79,7 @@ describe('aes-256-gcm', () => {
   test('respects optional AAD', () => {
     const key = randomBytes(32);
     const iv = randomBytes(12);
-    const aad = Buffer.from('aula');
+    const aad = Buffer.from('stenopool');
     const { ciphertext, tag } = aesGcmEncrypt(key, iv, Buffer.from('payload'), aad);
     expect(aesGcmDecrypt(key, iv, ciphertext, tag, aad).toString('utf8')).toBe('payload');
     expect(() => aesGcmDecrypt(key, iv, ciphertext, tag, Buffer.from('wrong'))).toThrow();
