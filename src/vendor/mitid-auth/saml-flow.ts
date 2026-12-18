@@ -1,5 +1,5 @@
 /**
- * Walk the redirect/SAML chain that connects Aula's OAuth start to MitID and
+ * Walk the redirect/SAML chain that connects a service's login start to MitID and
  * back. Pure functions where possible (parsers, URL builders), so the
  * surprises in upstream issues #310 / #306 / #287 are testable.
  *
@@ -12,11 +12,11 @@
  */
 
 import * as cheerio from 'cheerio';
-import { AulaAuthError } from './errors.ts';
+import { AuthError } from './errors.ts';
 import { extractAttr, extractFormAction, extractHiddenInputs, extractText } from './html.ts';
 
-export class AulaSamlError extends AulaAuthError {
-  override readonly name: string = 'AulaSamlError';
+export class SamlError extends AuthError {
+  override readonly name: string = 'SamlError';
   /** Snippet of the offending HTML — handy for debugging mismatched parsers. */
   readonly htmlSnippet?: string;
   constructor(message: string, options?: { cause?: unknown; htmlSnippet?: string }) {
@@ -44,7 +44,7 @@ export function parseBrokerIdpForm(
 ): BrokerFormData {
   const action = extractFormAction(html);
   if (!action) {
-    throw new AulaSamlError('Broker IdP page has no form', { htmlSnippet: html.slice(0, 500) });
+    throw new SamlError('Broker IdP page has no form', { htmlSnippet: html.slice(0, 500) });
   }
   const fields = extractHiddenInputs(html);
   fields[options.idpField ?? 'selectedIdp'] = options.idpValue ?? 'nemlogin3';
@@ -56,7 +56,7 @@ export function parseMitidVerificationToken(html: string): string {
   const inputs = extractHiddenInputs(html);
   const token = inputs.__RequestVerificationToken;
   if (!token) {
-    throw new AulaSamlError('Could not find __RequestVerificationToken on MitID page', {
+    throw new SamlError('Could not find __RequestVerificationToken on MitID page', {
       htmlSnippet: html.slice(0, 500),
     });
   }
@@ -67,7 +67,7 @@ export function parseMitidVerificationToken(html: string): string {
  * Extract the SAML form values from the page returned after MitID accepts the
  * authorization code. Per #310, RelayState may be absent; we tolerate that.
  *
- * `action` is the form's POST target. Aula's SimpleSAMLphp routes by SP id in
+ * `action` is the form's POST target. A SimpleSAMLphp service provider routes by SP id in
  * the URL (e.g. `…/saml2-acs.php/uni-sp` vs `…/app-level3-sp`); using the
  * wrong one yields a generic "Unhandled exception" page because the SP
  * key/cert can't decrypt the assertion. Always POST to the form's own action.
@@ -85,7 +85,7 @@ export function extractSamlForm(html: string): ExtractedSamlForm {
   const inputs = extractHiddenInputs(html);
   const samlResponse = inputs.SAMLResponse;
   if (!samlResponse) {
-    throw new AulaSamlError('Could not find SAMLResponse in form', {
+    throw new SamlError('Could not find SAMLResponse in form', {
       htmlSnippet: html.slice(0, 500),
     });
   }
@@ -155,7 +155,7 @@ export function parseIdentitySelectionPage(html: string): {
     labels.push(labelEl.length ? labelEl.text().trim() : `Option ${optionsJson.length}`);
   });
   if (optionsJson.length === 0) {
-    throw new AulaSamlError('No identity options found on /loginoption page', {
+    throw new SamlError('No identity options found on /loginoption page', {
       htmlSnippet: html.slice(0, 500),
     });
   }
@@ -223,7 +223,7 @@ export function extractBrokerParams(urlOrForm: string, html?: string): BrokerSes
  *     #306 confirmation) — `session_code` + `execution` sit in the URL or the
  *     form action, and the caller drives the form.
  *   - `saml-form`: the broker went straight to the auto-submit form carrying
- *     Aula's SAMLResponse, so there is no post-broker-login step to drive.
+ *     the service's SAMLResponse, so there is no post-broker-login step to drive.
  *
  * The chain is not always one hop. For a MitID identity the broker realm has
  * not linked before, Keycloak runs its first-broker-login flow:

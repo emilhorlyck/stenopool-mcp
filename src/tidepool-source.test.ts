@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from 'bun:test';
 import { SessionExpiredError, TidepoolSource } from './tidepool-source.ts';
-import { AulaHttpClient } from './vendor/aula-auth/http.ts';
+import { HttpClient } from './vendor/mitid-auth/http.ts';
 
 const seen: { url: string; method: string; token: string | null }[] = [];
 let authorized = true;
@@ -17,7 +17,7 @@ const server = Bun.serve({
 afterAll(() => server.stop(true));
 
 const source = () =>
-  new TidepoolSource({ http: new AulaHttpClient(), apiUrl: `http://127.0.0.1:${server.port}/`, token: 'tok' });
+  new TidepoolSource({ http: new HttpClient(), apiUrl: `http://127.0.0.1:${server.port}/`, token: 'tok' });
 const start = new Date('2026-05-01T00:00:00Z');
 const end = new Date('2026-06-01T00:00:00Z');
 

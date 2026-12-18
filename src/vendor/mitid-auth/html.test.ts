@@ -9,7 +9,7 @@ import {
 
 const samlForm = `
 <html><body>
-  <form method="post" action="https://login.aula.dk/saml/acs">
+  <form method="post" action="https://login.example.dk/saml/acs">
     <input type="hidden" name="SAMLResponse" value="abc123" />
     <input type="hidden" name="RelayState" value="state-token" />
     <input type="submit" value="Continue" />
@@ -48,7 +48,7 @@ describe('extractHiddenInputs', () => {
 
 describe('extractFormAction', () => {
   test('returns the action URL', () => {
-    expect(extractFormAction(samlForm)).toBe('https://login.aula.dk/saml/acs');
+    expect(extractFormAction(samlForm)).toBe('https://login.example.dk/saml/acs');
   });
 
   test('returns null when no form is present', () => {

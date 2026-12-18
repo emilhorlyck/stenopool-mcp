@@ -8,17 +8,17 @@
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import QRCode from 'qrcode';
 import { DemoSource } from './demo-source.ts';
 import { StenopoolLoginClient } from './stenopool-login.ts';
 import { SessionExpiredError, TidepoolSource } from './tidepool-source.ts';
 import type { DataSource } from './types.ts';
-import { AulaCookieJar } from './vendor/aula-auth/cookies.ts';
-import { AulaHttpClient } from './vendor/aula-auth/http.ts';
-import { type Logger, silentLogger } from './vendor/aula-auth/logger.ts';
+import { CookieJar } from './vendor/mitid-auth/cookies.ts';
+import { HttpClient } from './vendor/mitid-auth/http.ts';
+import { type Logger, silentLogger } from './vendor/mitid-auth/logger.ts';
 
 export class LoginRequiredError extends Error {
   override readonly name = 'LoginRequiredError';
@@ -64,7 +64,7 @@ export class Session {
   private readonly file: string;
   private readonly logger: Logger;
   private readonly demo = new DemoSource();
-  private jar = new AulaCookieJar();
+  private jar = new CookieJar();
   private token: string | undefined;
   private username: string | undefined;
   private loaded = false;
@@ -132,7 +132,7 @@ export class Session {
   }
 
   async logout(): Promise<void> {
-    this.jar = new AulaCookieJar();
+    this.jar = new CookieJar();
     this.token = this.config.sessionToken;
     this.state = this.mode === 'demo' ? { state: 'demo' } : { state: 'idle' };
     await rm(this.file, { force: true });
@@ -162,7 +162,7 @@ export class Session {
   private live(): TidepoolSource {
     if (!this.config.apiUrl) throw new ConfigRequiredError('Set STENOPOOL_API_URL to use live mode');
     return new TidepoolSource({
-      http: new AulaHttpClient({ jar: this.jar, logger: this.logger }),
+      http: new HttpClient({ jar: this.jar, logger: this.logger }),
       apiUrl: this.config.apiUrl,
       ...(this.token ? { token: this.token } : {}),
       ...(this.config.userId ? { userId: this.config.userId } : {}),
@@ -171,7 +171,7 @@ export class Session {
 
   private loginClient(): StenopoolLoginClient {
     return new StenopoolLoginClient(
-      new AulaHttpClient({ jar: this.jar, logger: this.logger }),
+      new HttpClient({ jar: this.jar, logger: this.logger }),
       this.config.loginUrl as string,
       { logger: this.logger },
     );
@@ -243,7 +243,7 @@ export class Session {
     this.loaded = true;
     try {
       const stored = JSON.parse(await readFile(this.file, 'utf8')) as Stored;
-      this.jar = await AulaCookieJar.deserialize(stored.jar);
+      this.jar = await CookieJar.deserialize(stored.jar);
       this.token ??= stored.token;
       this.username = stored.username;
     } catch {

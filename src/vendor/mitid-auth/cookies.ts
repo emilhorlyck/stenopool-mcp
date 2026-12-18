@@ -1,33 +1,33 @@
 /**
  * Cookie jar wrapper around `tough-cookie`. We need cross-domain persistence
- * and proper Set-Cookie parsing across the Aula → broker.unilogin → MitID
+ * and proper Set-Cookie parsing across the service → login broker → MitID
  * domain hop chain, so a real jar (not a single-host Map) is required.
  *
- * Parse failures are logged (not silently swallowed) — Aula's session
+ * Parse failures are logged (not silently swallowed) — session
  * continuity depends on cookies, and a dropped cookie hours later turns into
  * an opaque 403 elsewhere. The logger lets that surface.
  */
 
-import { Cookie, CookieJar } from 'tough-cookie';
+import { Cookie, CookieJar as ToughCookieJar } from 'tough-cookie';
 import type { Logger } from './logger.ts';
 import { silentLogger } from './logger.ts';
 
-export interface AulaCookieJarOptions {
-  jar?: CookieJar;
+export interface CookieJarOptions {
+  jar?: ToughCookieJar;
   logger?: Logger;
 }
 
-export class AulaCookieJar {
-  private readonly jar: CookieJar;
+export class CookieJar {
+  private readonly jar: ToughCookieJar;
   private readonly logger: Logger;
 
-  constructor(opts: AulaCookieJarOptions | CookieJar = {}) {
-    // Back-compat: callers may have passed a bare CookieJar.
-    if (opts instanceof CookieJar) {
+  constructor(opts: CookieJarOptions | ToughCookieJar = {}) {
+    // Back-compat: callers may have passed a bare tough-cookie jar.
+    if (opts instanceof ToughCookieJar) {
       this.jar = opts;
       this.logger = silentLogger;
     } else {
-      this.jar = opts.jar ?? new CookieJar();
+      this.jar = opts.jar ?? new ToughCookieJar();
       this.logger = opts.logger ?? silentLogger;
     }
   }
@@ -74,9 +74,9 @@ export class AulaCookieJar {
   }
 
   /** Restore a previously-serialized jar. */
-  static async deserialize(serialized: string): Promise<AulaCookieJar> {
+  static async deserialize(serialized: string): Promise<CookieJar> {
     const parsed = JSON.parse(serialized);
-    const jar = await CookieJar.deserialize(parsed);
-    return new AulaCookieJar(jar);
+    const jar = await ToughCookieJar.deserialize(parsed);
+    return new CookieJar(jar);
   }
 }

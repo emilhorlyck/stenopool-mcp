@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { Buffer } from 'node:buffer';
-import type { AulaHttpClient, AulaResponse } from './http.ts';
+import type { HttpClient, HttpResponse } from './http.ts';
 import {
   MitidAuthenticatorUnavailableError,
   MitidClient,
@@ -121,10 +121,10 @@ function fakeMitid(responses: unknown[]) {
         headers: new Headers(),
         body: JSON.stringify(next),
         url,
-      } satisfies AulaResponse;
+      } satisfies HttpResponse;
     },
   };
-  return { http: http as unknown as AulaHttpClient, sent };
+  return { http: http as unknown as HttpClient, sent };
 }
 
 function nextResponse(authenticatorType: string, combinations: unknown[] = []) {
@@ -143,7 +143,7 @@ async function identifiedClient(defaultType: string, combinations: unknown[], ex
   const mitid = fakeMitid([
     {
       brokerSecurityContext: 'ctx',
-      serviceProviderName: 'Aula',
+      serviceProviderName: 'Stenopool',
       referenceTextHeader: '',
       referenceTextBody: '',
     },

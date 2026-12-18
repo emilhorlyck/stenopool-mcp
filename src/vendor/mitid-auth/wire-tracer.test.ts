@@ -18,9 +18,9 @@ const JWT = 'eyJhbGciOiJSUzI1NiJ9.PAYLOAD.SIGNATURE';
 describe('sanitizeUrl', () => {
   test('redacts access_token in query string', () => {
     const url =
-      'https://www.aula.dk/api/v22/?method=profiles.getProfilesByLogin&access_token=eyJhbGciOiJSUzI1NiJ9.long.jwt.value';
+      'https://api.example.dk/v1/profile?type=profile&access_token=eyJhbGciOiJSUzI1NiJ9.long.jwt.value';
     const out = sanitizeUrl(url);
-    expect(out).toContain('method=profiles.getProfilesByLogin');
+    expect(out).toContain('type=profile');
     expect(out).not.toContain('eyJhbGciOiJSUzI1NiJ9');
     expect(out).toContain('access_token=%3Credacted');
   });
@@ -52,13 +52,13 @@ describe('sanitizeUrl', () => {
   });
 
   test('is idempotent — a second pass keeps the first redaction verbatim', () => {
-    const once = sanitizeUrl(`https://www.aula.dk/api/v22/?access_token=${JWT}`);
+    const once = sanitizeUrl(`https://api.example.dk/v1/?access_token=${JWT}`);
     expect(sanitizeUrl(once)).toBe(once);
   });
 });
 
 describe('redaction denylist parity', () => {
-  // The lists are the thing that silently falls behind when Aula adds a field.
+  // The lists are the thing that silently falls behind when a service adds a field.
   // Tokens travel in the query string on the API and in the body on the OAuth
   // endpoints, so anything token-shaped has to appear in both.
   test('every *_token field is redacted in both bodies and query strings', () => {
@@ -80,12 +80,12 @@ describe('sanitizeLogMeta', () => {
   test('scrubs the access_token out of a logged request URL', () => {
     const meta = sanitizeLogMeta({
       method: 'GET',
-      url: `https://www.aula.dk/api/v22/?method=messaging.getThreads&access_token=${JWT}`,
+      url: `https://api.example.dk/v1/data?type=cbg&access_token=${JWT}`,
     });
     const serialised = JSON.stringify(meta);
     expect(serialised).not.toContain(JWT);
     expect(serialised).not.toContain('SIGNATURE');
-    expect(serialised).toContain('messaging.getThreads');
+    expect(serialised).toContain('type=cbg');
     expect(meta?.method).toBe('GET');
   });
 
@@ -118,13 +118,11 @@ describe('sanitizeHeaders', () => {
     const out = sanitizeHeaders({
       cookie: 'a=b; sessionId=xyz',
       authorization: 'Bearer XYZ',
-      'aula-authorization': 'Bearer XYZ',
       'csrfp-token': 'TOKEN',
       'user-agent': 'Mozilla',
     });
     expect(out.cookie).toMatch(/^<redacted/);
     expect(out.authorization).toMatch(/^<redacted/);
-    expect(out['aula-authorization']).toMatch(/^<redacted/);
     expect(out['csrfp-token']).toMatch(/^<redacted/);
     expect(out['user-agent']).toBe('Mozilla');
   });

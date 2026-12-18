@@ -16,7 +16,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { Session } from './session.ts';
 import { INSTRUCTIONS, registerTools } from './tools.ts';
-import { silentLogger, stderrLogger } from './vendor/aula-auth/logger.ts';
+import { silentLogger, stderrLogger } from './vendor/mitid-auth/logger.ts';
 
 /** An unset optional field in an MCP bundle can arrive empty or as its literal `${user_config.x}` placeholder. */
 function env(name: string): string | undefined {

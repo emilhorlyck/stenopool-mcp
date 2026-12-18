@@ -2,7 +2,7 @@
  * Wire tracing for the auth flow. When MitID fails (and it will, in subtle
  * ways), Casper needs to see the actual HTTP traffic to figure out why.
  *
- * The tracer gets called by AulaHttpClient before/after every fetch. We
+ * The tracer gets called by HttpClient before/after every fetch. We
  * sanitize bodies that contain known-secret fields (passwords, auth codes,
  * SAML responses, tokens) so a transcript is safe to share for debugging.
  *
@@ -89,7 +89,6 @@ export class CompositeTracer implements WireTracer {
 /** Header names whose value is replaced with `<redacted>`. Lower-case. */
 const SECRET_HEADERS = new Set([
   'authorization',
-  'aula-authorization',
   'cookie',
   'set-cookie',
   'csrfp-token',
@@ -124,7 +123,7 @@ const SECRET_BODY_FIELDS_SET = new Set(SECRET_BODY_FIELDS.map((s) => s.toLowerCa
 
 /**
  * Query-string keys to redact in URLs before they hit a tracer or a log sink.
- * Aula's API passes `access_token` as a query param (not a header), so without
+ * Some APIs pass `access_token` as a query param (not a header), so without
  * this a transcript — or a single `logger.debug('http.request', { url })` —
  * would leak the JWT in every URL.
  */
@@ -143,7 +142,7 @@ const SECRET_URL_PARAMS = new Set([
 
 /**
  * Every `*_token` field we know about must be redacted in BOTH places — the
- * body denylist and the query-string denylist — because Aula and the broker
+ * body denylist and the query-string denylist — because the service and the broker
  * disagree on where a token travels. Exported for the parity test that keeps
  * the two lists from drifting when a new field shows up.
  */

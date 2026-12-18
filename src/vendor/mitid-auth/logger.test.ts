@@ -2,15 +2,14 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { consoleLogger, silentLogger, stderrLogger } from './logger.ts';
 
 /**
- * The README tells people a `--debug` trace (and `AULA_MCP_LOG=1` output) is
- * safe to attach to a GitHub issue. These tests hold the sinks to that
+ * `STENOPOOL_MCP_LOG=1` output must be safe to attach to a bug report. These tests hold the sinks to that
  * promise: no bearer token, in a meta field or inside a URL, may reach the
  * console or stderr.
  */
 
 /** Stand-in for a real bearer JWT. No test may let this string survive. */
 const JWT = 'eyJhbGciOiJSUzI1NiJ9.PAYLOAD.SIGNATURE';
-const API_URL = `https://www.aula.dk/api/v22/?method=messaging.getThreads&access_token=${JWT}`;
+const API_URL = `https://api.example.dk/v1/data?type=cbg&access_token=${JWT}`;
 
 const originalConsole = {
   debug: console.debug,
@@ -59,7 +58,7 @@ describe('consoleLogger', () => {
     });
     expect(out).not.toContain(JWT);
     expect(out).not.toContain('SIGNATURE');
-    expect(out).toContain('messaging.getThreads');
+    expect(out).toContain('type=cbg');
   });
 
   test('never emits a token passed as a meta field, at any level', () => {
@@ -82,7 +81,7 @@ describe('stderrLogger', () => {
     });
     expect(out).not.toContain(JWT);
     expect(out).toContain('http.request');
-    expect(out).toContain('messaging.getThreads');
+    expect(out).toContain('type=cbg');
   });
 
   test('never emits a token passed as a meta field', () => {

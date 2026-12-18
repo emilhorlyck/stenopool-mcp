@@ -14,7 +14,7 @@ const ctx: FlowProofContext = {
   brokerSecurityContext: 'broker-ctx',
   referenceTextHeader: 'Header tekst',
   referenceTextBody: 'Body tekst',
-  serviceProviderName: 'Aula',
+  serviceProviderName: 'Stenopool',
 };
 
 describe('buildFlowProofMessage', () => {
@@ -40,7 +40,7 @@ describe('buildFlowProofMessage', () => {
     const parts = msg.split(',');
     expect(parts[5]).toBe(Buffer.from('Header tekst', 'utf8').toString('base64'));
     expect(parts[6]).toBe(Buffer.from('Body tekst', 'utf8').toString('base64'));
-    expect(parts[7]).toBe(Buffer.from('Aula', 'utf8').toString('base64'));
+    expect(parts[7]).toBe(Buffer.from('Stenopool', 'utf8').toString('base64'));
   });
 });
 
