@@ -23,6 +23,15 @@ Then ask, for example: "How have my nights been the last 30 days compared with t
 
 The recipient double-clicks `stenopool.mcpb` (or drags it into Claude Desktop → Settings → Extensions). It runs on the Node that ships with Claude Desktop, so they don't need Bun. Live mode, the URLs and the MitID username are settings in the extension. Without them it runs in demo mode.
 
+## Remote (Vercel, demo only)
+
+`api/mcp.ts` serves the same tools over Streamable HTTP on Vercel's Bun runtime, stateless, at `/mcp`. It always runs in demo mode: there is no auth in front of it and no per-person session store, so live mode is not available there.
+
+```sh
+vercel deploy --prod
+claude mcp add --transport http stenopool-demo https://<your-deployment>/mcp
+```
+
 ## Tools
 
 | Tool | Purpose |

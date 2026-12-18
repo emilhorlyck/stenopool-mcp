@@ -4,3 +4,4 @@ node_modules
 dist/
 bundle/server/
 bundle/README.md
+.vercel
